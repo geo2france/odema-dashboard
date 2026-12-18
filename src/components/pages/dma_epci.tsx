@@ -251,10 +251,10 @@ export const DmaPageEPCI: React.FC<PageProps> = () => {
     </Section>
 
     <Section title="Indicateur">
-        <FicheIndicateur title="Réduire la production de DMA" dataset="ind_ratio_dma_pr_2017" valueKey="ratio_dma_pr_2017"
+        <FicheIndicateur title="Réduire la production de DMA de 15% par rapport à 2017" dataset="ind_ratio_dma_pr_2017" valueKey="ratio_dma_pr_2017"
         dateKey="annee" //year={useControl("annee")}
-        unit="kg/hab"
-        goalDataset={[{annee:2017,ratio_dma_pr_2017:0},{annee:2030,ratio_dma_pr_2017:-15}]}
+        unit="%"
+        goalDataset={[{annee:2017,ratio_dma_pr_2017:0},{annee:2030,ratio_dma_pr_2017:-15}]} //TO DO : adapter le -15 au territoire ! l'obectif est en %
         />
     </Section>
 

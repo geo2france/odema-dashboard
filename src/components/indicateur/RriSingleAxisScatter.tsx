@@ -11,9 +11,10 @@ interface SingleAxisProps extends BaseChartProps{
     balanceValue: number
     categoryKey?: string
     unit?: string
+    dataset_region?: string
 
 }
-const SingleAxis:React.FC<SingleAxisProps> = ({dataset:dataset_in, goalValue, balanceValue, categoryKey, unit, title}) => {
+const SingleAxis:React.FC<SingleAxisProps> = ({dataset:dataset_in, goalValue, balanceValue, categoryKey, unit, title, dataset_region}) => {
 
     const AREA_COLORS = {
         succes:"rgba(145, 204, 117, 0.36)", 
@@ -26,6 +27,10 @@ const SingleAxis:React.FC<SingleAxisProps> = ({dataset:dataset_in, goalValue, ba
     const dataset = useDataset(dataset_in)
     const data = dataset?.data
     const decrease = goalValue < balanceValue
+
+    const data_region = useDataset(dataset_region)?.data
+
+    const valeur_region = data_region?.[0]?.valeur ;
 
     const setHighlight = useSetHighlight()
     useApplyEchartsHighlight({chartRef:chartRef})
@@ -204,7 +209,7 @@ const SingleAxis:React.FC<SingleAxisProps> = ({dataset:dataset_in, goalValue, ba
                 symbol: "none",
                 silent: true,
                 label: {
-                    formatter: `Md. : ${mediane?.toLocaleString()} ${unit}`,
+                    formatter: valeur_region ? `Reg. ${valeur_region.toLocaleString()}` : `Md. : ${mediane?.toLocaleString()} ${unit}`,
                     position: "end",
                     //rotate: 90
                 },
@@ -214,7 +219,8 @@ const SingleAxis:React.FC<SingleAxisProps> = ({dataset:dataset_in, goalValue, ba
                     type: "dashed",
                     width: 1
                 },
-                    data: [ { xAxis: mediane || 0 }  ]
+                    //data: [ { xAxis: mediane || 0 }  ]
+                    data: [ {xAxis:valeur_region ?? mediane ?? 0}]
                 },
         },
          {
@@ -234,6 +240,7 @@ const SingleAxis:React.FC<SingleAxisProps> = ({dataset:dataset_in, goalValue, ba
             },
             ]
     }
+
 
     const hoverTimeout = useRef<ReturnType<typeof setTimeout>>();
 

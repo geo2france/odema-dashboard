@@ -9,11 +9,18 @@ function between(value: number, a: number, b: number): boolean {
   return value >= Math.min(a, b) && value <= Math.max(a, b);
 }
 
+
+export const AREA_COLORS = {
+        succes:"rgba(145, 204, 117, 0.36)", 
+        neutral:"rgba(17, 0, 255, 0.29)",
+        danger:"rgba(241, 175, 155, 0.36)"
+    }
+
 const indicateurs = [
     {
         name:"Part de DMA orienté vers recyclage et réutilisation (L541-1 4°bis)",
         layername:"odema:rri_indic_epci_dma_recyclage_reutilisation",
-        layername_region:"odema_rri_indic_region_dma_recyclage_reutilisation",
+        layername_region:"odema:rri_indic_region_dma_recyclage_reutilisation",
         unit:'%',
         goalValue: 65,
         balanceValue:54 //2024
@@ -55,6 +62,7 @@ export const PageJourneeCollec:React.FC<PageProps> = () => {
     const { token } = theme.useToken();
 
 
+
     const layername = useControl("indicateur")
     const annee = useControl('annee')
     const variable =  useControl('variable')
@@ -67,7 +75,7 @@ export const PageJourneeCollec:React.FC<PageProps> = () => {
 
     return (
         <Dashboard columns={2} debug>
-            <Palette steps={['#264653','#2a9d8f', '#e9c46a','#f4a261','#e76f51']} labels={{'Atteint':'rgb(115, 185, 144)', 'Dans les temps':'rgb(133, 171, 252)', 'En retard':'#cecece'}}/>
+            <Palette steps={['#264653','#2a9d8f', '#e9c46a','#f4a261','#e76f51']} labels={{'Atteint':'rgb(115, 185, 144)', 'Dans les temps':'rgb(133, 171, 252)', 'En retard':AREA_COLORS.danger}}/>
             <Dataset 
                 id="territoires"
                 resource="odema:epci_latest"
@@ -109,15 +117,13 @@ export const PageJourneeCollec:React.FC<PageProps> = () => {
                 type="wfs"
                 id="indic_region"
                 url="https://www.geo2france.fr/geoserver/odema/ows"
-                resource={useControl('indicateur') || ''}
+                enabled={current_indic?.layername_region !== undefined}
+                resource={current_indic?.layername_region || ''}
                 >
                     <Filter field="date_mesure">{`${annee}-01-01`}</Filter>
                     <Transform>SELECT 
                                 date_mesure,
-                                sum([numerateur]) as numerateur, 
-                                sum([denominateur]) as denominateur,
-                                sum([numerateur])/sum([denominateur]) as valeur ,
-                                count(*)
+                                sum([valeur]) as valeur 
                                 FROM ? GROUP BY date_mesure</Transform>
             </Dataset>
 
@@ -158,7 +164,8 @@ export const PageJourneeCollec:React.FC<PageProps> = () => {
             </div>
             <SingleAxis 
                 title="Valeurs de l'indicateur dans les territoires"
-                dataset='indic' 
+                dataset='indic'
+                dataset_region='indic_region'
                 size={1.25} 
                 goalValue={current_indic?.goalValue || NaN} balanceValue={current_indic?.balanceValue || NaN} 
                 categoryKey={variable} 
