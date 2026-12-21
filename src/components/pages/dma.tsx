@@ -8,6 +8,7 @@ import { MapTI } from "../map_ti/mapTi"
 import { ChartEvolutionDechet } from "../chart_evolution_dechet"
 import { ChartTauxValo } from "../chart_taux_valo/ChartTauxValo"
 import { ChartDmaStockage } from "../chart_dma_stockage/ChartDmaStockage"
+import { ChartGisementDechet } from "../chart_gisement_dechet/ChartGisementDechet"
 
 export const DMA_colors_labels = {
                 'Ordures ménagères résiduelles':chartBusinessProps('Ordures ménagères résiduelles').color ?? 'white' ,
@@ -61,15 +62,22 @@ export const PageDma: React.FC<PageProps> = () => {
                 url="https://www.geo2france.fr/geoserver/odema/ows"
                 resource="odema:destination_dma_region"    
             >
-                <Transform>{`SELECT [libel_dechet] as L_TYP_REG_DECHET, [libel_traitement] as L_TYP_REG_SERVICE, sum(tonnage) as TONNAGE_DMA_sum
+                <Transform>{`SELECT lib_dechet AS type_dechet, lib_traitement AS traitement_destination, sum(tonnage) as tonnage
                     FROM ?
                     WHERE [annee]= ${useControl("annee")}
-                    GROUP BY [libel_dechet], [libel_traitement]`}</Transform>
-                {/* A simplifier */} <Transform>
+                    GROUP BY [lib_dechet], [lib_traitement]`}</Transform>
+                {/* A simplifier */} 
+                <Transform>
                     {data => data.map((i: SimpleRecord) => ({
-                                  value: Math.max(i.TONNAGE_DMA_sum, 1),
-                                  source: i.L_TYP_REG_DECHET == 'Non précisé' ? 'Déch. non précisé' : i.L_TYP_REG_DECHET,
-                                  target: i.L_TYP_REG_SERVICE === 'Stockage pour inertes' ? 'Stockage' : i.L_TYP_REG_SERVICE,}))}
+                                value: Math.max(i.tonnage, 1),
+                                source: i.type_dechet == 'Non précisé' ? 'Déch. non précisé' : i.type_dechet.split(' > ')[0], // Eviter bug avec "Non précisé" en source et target
+                                target: i.traitement_destination?.split(' > ')[0]}))}
+                </Transform>
+                <Transform>
+                    SELECT 
+                        [source], [target], SUM([value]) as [value]
+                    FROM ? 
+                    GROUP BY [source], [target]
                 </Transform>
                 <Producer url="https://sinoe.org">Ademe (Sinoe)</Producer>
                 <Producer url="https://odema-hautsdefrance.org/">Odema</Producer>
@@ -81,11 +89,15 @@ export const PageDma: React.FC<PageProps> = () => {
                 url="https://www.geo2france.fr/geoserver/odema/ows"
                 resource="odema:destination_dma_region"    
             >
-               <Transform>{data => data.map((r:SimpleRecord) =>({
-                    ...r,
-                    SOURCE_TYP : r.source_collecte == 'DECHETERIE' ? 'Déchèterie' : 
-                                  r.source_collecte == 'COLLECTE'  ? 'Porte-à-porte': 'Non précisé'
-               }))}</Transform>
+               <Transform>{data => data.map((row:SimpleRecord) =>({
+                    ...row,
+                    lib_dechet_1:row.lib_dechet.split(' > ')[0],
+                    lib_dechet_2:row.lib_dechet.split(' > ')[1],
+                    lib_dechet_3:row.lib_dechet.split(' > ')[2],
+                    lib_traitement_1:row.lib_traitement.split(' > ')[0],
+                    lib_traitement_2:row.lib_traitement.split(' > ')[0],
+                    lib_traitement_3:row.lib_traitement.split(' > ')[0],
+               }))}</Transform> 
 
                 <Producer url="https://sinoe.org">Ademe (Sinoe)</Producer>
                 <Producer url="https://odema-hautsdefrance.org/">Odema</Producer>
@@ -102,17 +114,6 @@ export const PageDma: React.FC<PageProps> = () => {
                     data.map( row => ({...row, annee : row.date_mesure?.slice(0,4)}))
                         .sort((a,b) => a?.annee - b?.annee)}
             </Transform>
-            </Dataset>
-
-            <Dataset
-                id="tonnage_dma" 
-                type="wfs"
-                url="https://www.geo2france.fr/geoserver/odema/ows"
-                resource="odema:destination_dma_region"    
-            >
-               <Transform>SELECT [annee], SUM([kg_par_habitant]) as [ratio], sum([tonnage]) as [tonnage] FROM ? GROUP BY [annee] ORDER BY [annee]</Transform>
-                <Producer url="https://sinoe.org">Ademe (Sinoe)</Producer>
-                <Producer url="https://odema-hautsdefrance.org/">Odema</Producer>
             </Dataset>
 
             <Dataset
@@ -153,16 +154,13 @@ export const PageDma: React.FC<PageProps> = () => {
                     dataset="destination_dma_region_sankey" />
 
                 <ChartEvolutionDechet  dataset="destination_dma_region" title="Type de déchets collectés"
-                 yearKey="annee" categoryKey="libel_dechet" ratioKey="kg_par_habitant"
+                 yearKey="annee" categoryKey="lib_dechet_1" ratioKey="ratio_hab"
                  tonnageKey="tonnage"
                  year={Number(useControl('annee'))}
                 />
 
-                <ChartEvolutionDechet  dataset="destination_dma_region" title="Sources de collectes"
-                 yearKey="annee" categoryKey="SOURCE_TYP" ratioKey="kg_par_habitant"
-                 tonnageKey="tonnage"
-                 year={Number(useControl('annee'))} options={{xAxis:{min:'2017'}}}
-                />
+
+                <ChartGisementDechet title="Gisement collecté" dataset="destination_dma_region" />
 
 
             </Section>
@@ -183,7 +181,7 @@ export const PageDma: React.FC<PageProps> = () => {
             <Section title="Valorisation">
 
                 <ChartEvolutionDechet  dataset="destination_dma_region" title="Destination des déchets"
-                 yearKey="annee" categoryKey="libel_traitement" ratioKey="kg_par_habitant"
+                 yearKey="annee" categoryKey="lib_traitement_1" ratioKey="ratio_hab"
                  tonnageKey="tonnage"
                  year={Number(useControl('annee'))}
                 />

@@ -38,9 +38,6 @@ export const ChartGisementDechet:React.FC<ChartGisementDechetProps> = ({dataset:
     }})
     )
 
-    console.log(data, dataChart)
-
-
     useBlockConfig({
         title: title,
         dataExport: data

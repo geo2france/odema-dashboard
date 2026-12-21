@@ -42,9 +42,9 @@ export const ChartTauxValo: React.FC<ChartTauxValoProps> = ({dataset:dataest_id,
     const dataChart = useMemo(()=>data && alasql(`
             SELECT 
                 [annee], 
-                SUM(CASE WHEN [libel_traitement]='Valorisation matière inorganique' THEN [tonnage] ELSE 0 END) as valo_matiere,
-                SUM(CASE WHEN [libel_traitement]='Valorisation matière organique' THEN [tonnage] ELSE 0 END) as valo_orga,
-                SUM(CASE WHEN [libel_traitement]!='Valorisation matière' and [libel_traitement]!='Valorisation organique' THEN [tonnage] ELSE 0 END) as autre_traitement,
+                SUM(CASE WHEN [lib_traitement_1]='Valorisation matière inorganique' THEN [tonnage] ELSE 0 END) as valo_matiere,
+                SUM(CASE WHEN [lib_traitement_1]='Valorisation matière organique' THEN [tonnage] ELSE 0 END) as valo_orga,
+                SUM(CASE WHEN [lib_traitement_1]!='Valorisation matière' and [lib_traitement_1]!='Valorisation organique' THEN [tonnage] ELSE 0 END) as autre_traitement,
                 SUM([tonnage]) as tout_mode
             FROM ?
             GROUP BY [annee]

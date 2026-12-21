@@ -40,7 +40,7 @@ export const ChartDmaStockage: React.FC<ChartDmaStockageProps> = ({dataset:datas
     const dataChart = useMemo(()=> data && alasql(`
             SELECT 
                 [annee], 
-                SUM(CASE WHEN [libel_traitement]='Stockage' THEN [tonnage] ELSE 0 END) as stockage,
+                SUM(CASE WHEN [lib_traitement_1]='Stockage' THEN [tonnage] ELSE 0 END) as stockage,
                 SUM([tonnage]) as tout_mode
             FROM ?
             GROUP BY [annee]
